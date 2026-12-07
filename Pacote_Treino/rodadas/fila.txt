@@ -1,0 +1,17 @@
+# Uma rodada por linha.  Linha que comeca com # e ignorada.
+#
+#   <modelo> <flags>
+#
+# modelo: bilstm_torch | bilstm_keras | tft
+#
+# O RODAR.bat ja passa sozinho:  --raiz, --maquina, --saida, --forcar,
+# --salvar-previsoes e --no-salvar-modelo.  Para guardar o modelo de uma
+# rodada especifica, acrescente --salvar-modelo no fim da linha dela.
+#
+# Colunas disponiveis: veja LEIAME.md secao 4.
+
+bilstm_torch --diretorio Moedas --timeframe H1 --conjunto 03 --moeda AUDUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_24_zscore,C_hora_sin,C_hora_cos --lookback 48 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe H1 --conjunto 03 --moeda EURUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_24_zscore,C_hora_sin,C_hora_cos --lookback 48 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe H1 --conjunto 03 --moeda GBPUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_24_zscore,C_hora_sin,C_hora_cos --lookback 48 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe H1 --conjunto 03 --moeda USDCHF --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_24_zscore,C_hora_sin,C_hora_cos --lookback 48 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe H1 --conjunto 03 --moeda USDJPY --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_24_zscore,C_hora_sin,C_hora_cos --lookback 48 --epocas 100 --paciencia 10

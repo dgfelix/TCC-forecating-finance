@@ -5,9 +5,10 @@ import os
 
 # Dados para pegar direto do MQL5
 # ------------------------------------------------------------------------------------------------
-login = 50040584
-passw = "J)%4~Jcv"
-server = "GrandCapital-Demo"
+# Credenciais centralizadas em credenciais.py (raiz do projeto) - nao versionado
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from credenciais import MT5_LOGIN as login, MT5_PASSWORD as passw, MT5_SERVER as server
 
 # Inicializando a conta ao MQL5
 try:

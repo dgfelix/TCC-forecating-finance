@@ -45,6 +45,8 @@ URL_SGS   = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
 URL_FRED  = "https://api.stlouisfed.org/fred/series/observations"
 URL_VALET = "https://www.bankofcanada.ca/valet/observations/{serie}/json"
 
+from credenciais import FRED_API_KEY  # raiz do projeto - nao versionado
+
 FREQ          = "5min"
 HORA_INICIO   = "09:00"
 HORA_FIM      = "17:55"
@@ -232,7 +234,7 @@ def parse_args():
     p = argparse.ArgumentParser(description="Coleta macro 5min — inline")
     p.add_argument("--data_inicio", default=None)
     p.add_argument("--data_fim",    default=None)
-    p.add_argument("--fred_key",    default=None,
+    p.add_argument("--fred_key", default=None if FRED_API_KEY == "SUA_CHAVE_FRED_AQUI" else FRED_API_KEY,
                    help="Chave FRED: https://fredaccount.stlouisfed.org/apikeys")
     return p.parse_args()
 

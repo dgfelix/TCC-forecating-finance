@@ -1,0 +1,2 @@
+Monte aqui o token.json do Google Drive, se for usar o Drive.
+Esta pasta nao deve ir para o Git.

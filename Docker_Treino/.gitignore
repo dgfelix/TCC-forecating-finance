@@ -1,0 +1,4 @@
+.env
+credenciais/*
+!credenciais/LEIAME.txt
+armazenamento/

@@ -1,19 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 1_Macro_Economic.py
-
-Pipeline de coleta de variáveis macroeconômicas do projeto de TCC/IC.
-A documentação completa (objetivo, fonte, metodologia e referências de
-cada função) está centralizada no arquivo:
-
-    1_Macro_Economic_Documentacao.md
-
-Este arquivo contém apenas a implementação. Consulte o .md correspondente
-sempre que precisar entender o racional por trás de uma função específica.
+1_Macro_Economic_Documentacao.md
 """
-
 from __future__ import annotations
-
 import os
 import sys
 import logging
@@ -23,11 +13,6 @@ from typing import Optional
 
 import requests
 import pandas as pd
-
-
-# ==================================================================================================
-# CONFIGURAÇÃO GERAL
-# ==================================================================================================
 
 logging.basicConfig(
     level=logging.INFO,
@@ -40,7 +25,9 @@ logger = logging.getLogger("macro_economic")
 CAMINHO_DADOS: str = r"C:\Users\Administrator\Desktop\UTF\TCC e IC\Dados\IndicesPaises"
 
 # Chave de API do FRED (gratuita: https://fredaccount.stlouisfed.org/apikeys)
-FRED_API_KEY: str = "SUA_CHAVE_FRED_AQUI"
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from credenciais import FRED_API_KEY  # raiz do projeto - nao versionado
 
 # Período padrão sugerido quando o usuário não informar datas via CLI/input
 DATA_INICIO_PADRAO: str = "01/01/2021"

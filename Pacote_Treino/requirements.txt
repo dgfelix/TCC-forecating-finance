@@ -1,0 +1,26 @@
+# Referencia. Quem instala e o instalar_dependencias.py, que carrega estas
+# mesmas versoes no codigo: duas listas de pinos se desencontram cedo ou tarde.
+# Este arquivo existe para a secao de reprodutibilidade do trabalho e para
+# conferencia rapida.
+#
+# Python 3.9 a 3.12. O torch 2.5.1 nao publica roda para o 3.13.
+
+numpy==2.1.3
+pandas==2.2.3
+
+# torch: a roda vem de um indice separado, por isso nao esta fixada aqui como
+# as outras. Os comandos equivalentes sao:
+#
+#   GPU (CUDA 11.8, cobre Pascal / GTX 1050):
+#     pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118
+#   CPU:
+#     pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+
+# TFT
+lightning==2.4.0
+pytorch-forecasting==1.1.1
+
+# BiLSTM/Keras. CPU de proposito: o TensorFlow abandonou GPU no Windows nativo
+# depois da 2.10, e a 2.10 exige CUDA 11.2 / cuDNN 8.1, que conflita com o que
+# o torch instala.
+tensorflow-cpu==2.18.0

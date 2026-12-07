@@ -40,7 +40,7 @@ logger = logging.getLogger("macro_economic")
 CAMINHO_DADOS: str = r"C:\Users\Administrator\Desktop\UTF\TCC e IC\Dados\IndicesPaises"
 
 # Chave de API do FRED (gratuita: https://fredaccount.stlouisfed.org/apikeys)
-FRED_API_KEY: str = "SUA_CHAVE_FRED_AQUI"
+from credenciais import FRED_API_KEY  # raiz do projeto - nao versionado
 
 # Período padrão sugerido quando o usuário não informar datas via CLI/input
 DATA_INICIO_PADRAO: str = "01/01/2021"

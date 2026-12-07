@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+treinos/
+dados/
+maquina.txt
+wheels/

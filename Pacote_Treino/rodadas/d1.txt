@@ -1,0 +1,17 @@
+# D1 - os cinco pares.  Em D1 nao existem as colunas de hora, entao o
+# calendario entra por dia da semana.
+
+bilstm_torch --diretorio Moedas --timeframe D1 --conjunto 03 --moeda AUDUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_5_zscore,C_diasemana_sin,C_diasemana_cos --lookback 10 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe D1 --conjunto 03 --moeda EURUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_5_zscore,C_diasemana_sin,C_diasemana_cos --lookback 10 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe D1 --conjunto 03 --moeda GBPUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_5_zscore,C_diasemana_sin,C_diasemana_cos --lookback 10 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe D1 --conjunto 03 --moeda USDCHF --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_5_zscore,C_diasemana_sin,C_diasemana_cos --lookback 10 --epocas 100 --paciencia 10
+bilstm_torch --diretorio Moedas --timeframe D1 --conjunto 03 --moeda USDJPY --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_5_zscore,C_diasemana_sin,C_diasemana_cos --lookback 10 --epocas 100 --paciencia 10
+
+# TFT - exige no minimo 4 features e pelo menos uma de calendario.
+# --modo separado|conjunto|ambos decide se treina um modelo por moeda, um
+# modelo multi-serie, ou os dois em sequencia (com o tempo de cada um).
+# --quantis precisa conter 0.5; o padrao 0.1,0.3,0.5,0.7,0.9 da dois intervalos.
+tft --diretorio Moedas --timeframe D1 --conjunto 03 --moeda todas --modo ambos --escala zscore --perda quantil --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,C_diasemana_sin,C_diasemana_cos --encoder 20 --epocas 60 --paciencia 8
+
+# Keras - mesma arquitetura do torch, para o capitulo de reprodutibilidade
+# bilstm_keras --diretorio Moedas --timeframe D1 --conjunto 03 --moeda AUDUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_5_zscore,C_diasemana_sin,C_diasemana_cos --lookback 10 --epocas 100 --paciencia 10

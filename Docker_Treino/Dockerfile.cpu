@@ -1,0 +1,30 @@
+FROM python:3.11-slim
+
+ARG COM_EXTRAS=1
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONIOENCODING=utf-8 \
+    PIP_NO_CACHE_DIR=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates tini \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt requirements-extras.txt ./
+RUN pip install --upgrade pip \
+ && pip install -r requirements.txt \
+ && pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu \
+ && if [ "$COM_EXTRAS" = "1" ]; then pip install -r requirements-extras.txt; fi
+
+COPY runner/ /app/runner/
+COPY scripts/ /app/scripts/
+COPY fila.yaml /app/fila.yaml
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+RUN mkdir -p /dados /treinos /armazenamento /credenciais
+
+ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]
+CMD ["fila"]

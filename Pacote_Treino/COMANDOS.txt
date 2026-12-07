@@ -1,0 +1,219 @@
+===========================================================================
+ COMANDOS PARA INSTALAR AS DEPENDENCIAS
+ Copiar e colar no PowerShell, um bloco por vez, na ordem.
+===========================================================================
+
+ Se preferir nao copiar nada, o script faz tudo isto sozinho:
+
+     py -3.11 instalar_dependencias.py
+
+ O resto deste arquivo e o mesmo trabalho, passo a passo, para quem quer
+ ver cada comando. Rode de dentro da pasta Pacote_Treino.
+
+
+---------------------------------------------------------------------------
+ 0) ENTRAR NA PASTA
+---------------------------------------------------------------------------
+
+cd "C:\Users\Administrator\Desktop\UTF\TCC e IC\Processo\o-que-e-isso\Pacote_Treino"
+
+
+---------------------------------------------------------------------------
+ 1) CONFERIR A VERSAO DO PYTHON
+---------------------------------------------------------------------------
+
+ Precisa ser 3.9 a 3.12. O torch 2.5.1 nao publica roda para o 3.13: se a
+ maquina so tiver 3.13, o pip responde "No matching distribution found for
+ torch" sem explicar o motivo.
+
+py --list
+
+ Se aparecer 3.11, use "py -3.11" nos comandos seguintes. Se a maquina tem
+ um Python so, "python" serve.
+
+py -3.11 --version
+
+
+---------------------------------------------------------------------------
+ 2) CONFERIR A PLACA DE VIDEO
+---------------------------------------------------------------------------
+
+nvidia-smi
+
+ Respondeu com o nome da placa  -> use o bloco 4-A (CUDA).
+ "nao e reconhecido" ou erro    -> use o bloco 4-B (CPU).
+
+ A versao do driver aparece no topo da tabela. Para CUDA 11.8 precisa ser
+ 452.39 ou mais nova.
+
+
+---------------------------------------------------------------------------
+ 3) CONFERIR O ESPACO EM DISCO
+---------------------------------------------------------------------------
+
+Get-PSDrive C | Select-Object @{n='UsadoGB';e={[math]::Round($_.Used/1GB,1)}}, @{n='LivreGB';e={[math]::Round($_.Free/1GB,1)}}
+
+ Quanto precisa, contando download mais descompactacao:
+
+     torch CUDA 11.8 .......  ~7 GB
+     torch somente CPU .....  ~1,5 GB
+     TFT + TensorFlow ......  ~2 GB a mais
+
+ Se nao couber, instale so o minimo (blocos 4 e 6) e pule o bloco 5.
+
+
+---------------------------------------------------------------------------
+ 4) CRIAR O AMBIENTE E INSTALAR numpy E pandas
+---------------------------------------------------------------------------
+
+py -3.11 -m venv .venv
+
+.\.venv\Scripts\python.exe -m pip install --upgrade pip --no-cache-dir
+
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir numpy==2.1.3 pandas==2.2.3
+
+
+---------------------------------------------------------------------------
+ 4-A) TORCH COM CUDA 11.8   (maquina COM placa NVIDIA)
+---------------------------------------------------------------------------
+
+ Sao 2,7 GB de download. O --no-cache-dir evita que o pip guarde uma
+ segunda copia do mesmo tamanho.
+
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118
+
+ Nao troque por cu121, cu124 ou mais novo. A GTX 1050 e Pascal, capacidade
+ 6.1, e as rodas cu12x foram cortando as arquiteturas antigas: elas
+ instalam limpas e so quebram no primeiro tensor, com
+ "no kernel image is available for execution on the device".
+
+
+---------------------------------------------------------------------------
+ 4-B) TORCH SOMENTE CPU   (maquina SEM placa NVIDIA)
+---------------------------------------------------------------------------
+
+ Cerca de 200 MB.
+
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+
+
+---------------------------------------------------------------------------
+ 5) TFT E BiLSTM/KERAS   (pule se a maquina so vai rodar BiLSTM/PyTorch)
+---------------------------------------------------------------------------
+
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir lightning==2.4.0 pytorch-forecasting==1.1.1
+
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir tensorflow-cpu==2.18.0
+
+ O TensorFlow e de CPU de proposito: ele abandonou GPU no Windows nativo
+ depois da 2.10, e a 2.10 exige CUDA 11.2 / cuDNN 8.1, que conflita com o
+ que o torch instala.
+
+
+---------------------------------------------------------------------------
+ 6) CONFERIR SE FUNCIONA
+---------------------------------------------------------------------------
+
+ Instalar sem erro e uma coisa; funcionar e outra. Este bloco importa tudo,
+ mostra as versoes e faz uma multiplicacao de matrizes na GPU.
+
+.\.venv\Scripts\python.exe -c "import sys,platform;print('python     ',platform.python_version());print('executavel ',sys.executable)"
+
+.\.venv\Scripts\python.exe -c "import numpy,pandas;print('numpy      ',numpy.__version__);print('pandas     ',pandas.__version__)"
+
+.\.venv\Scripts\python.exe -c "import torch;print('torch      ',torch.__version__);print('cuda       ',torch.cuda.is_available())"
+
+.\.venv\Scripts\python.exe -c "import torch;print('placa      ',torch.cuda.get_device_name(0));c=torch.cuda.get_device_capability(0);print('capacidade ',f'{c[0]}.{c[1]}');x=torch.randn(256,256,device='cuda')@torch.randn(256,256,device='cuda');print('gpu ok     ',float(x.sum()))"
+
+ O ultimo so funciona se a linha "cuda" acima disser True. Em maquina de
+ CPU, pule.
+
+ Instalou o bloco 5? Confira tambem:
+
+.\.venv\Scripts\python.exe -c "import lightning,pytorch_forecasting;print('lightning  ',lightning.__version__);print('forecasting',pytorch_forecasting.__version__)"
+
+.\.venv\Scripts\python.exe -c "import tensorflow as tf;print('tensorflow ',tf.__version__)"
+
+
+---------------------------------------------------------------------------
+ 7) GRAVAR O AMBIENTE   (para a secao de reprodutibilidade do trabalho)
+---------------------------------------------------------------------------
+
+.\.venv\Scripts\python.exe -m pip freeze > ambiente.txt
+
+
+---------------------------------------------------------------------------
+ 8) DEFINIR A LETRA DESTA MAQUINA
+---------------------------------------------------------------------------
+
+ Vira prefixo do ID de cada treino: a maquina A gera A0001, a B gera B0001.
+ E o que impede duas maquinas de gerarem o mesmo numero. Troque o A pela
+ letra desta maquina.
+
+"A" | Out-File -FilePath maquina.txt -Encoding ascii -NoNewline
+
+
+---------------------------------------------------------------------------
+ 9) TREINAR
+---------------------------------------------------------------------------
+
+ Pelo atalho, que le as rodadas de rodadas\fila.txt:
+
+.\RODAR.bat
+
+ Ou uma rodada direto, sem o .bat (tudo numa linha so):
+
+.\.venv\Scripts\python.exe scripts\1_bilstm_torch.py --raiz ".\dados" --saida ".\treinos" --maquina A --forcar --salvar-previsoes --no-salvar-modelo --diretorio Moedas --timeframe H1 --conjunto 03 --moeda AUDUSD --escala zscore --arquitetura bilstm --alvo C_log_return --features T_amplitude_zscore,T_atr_pct_14_zscore,T_vol_realizada_24_zscore,C_hora_sin,C_hora_cos --lookback 48 --epocas 100 --paciencia 10
+
+ Sem --salvar-modelo de proposito: cinco treinos de SARIMAX em H1 geraram
+ 6,8 GB de modelo.pkl. O resumo.txt, o metricas.json, o parametros.json e o
+ previsoes.csv somam menos de 1 MB por treino e sao o que interessa.
+
+
+---------------------------------------------------------------------------
+ MAQUINA SEM INTERNET
+---------------------------------------------------------------------------
+
+ Numa maquina COM internet, dentro desta pasta:
+
+py -3.11 -m pip download --dest .\wheels numpy==2.1.3 pandas==2.2.3
+
+py -3.11 -m pip download --dest .\wheels torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118
+
+py -3.11 -m pip download --dest .\wheels lightning==2.4.0 pytorch-forecasting==1.1.1 tensorflow-cpu==2.18.0
+
+ Copie o pacote inteiro, com a pasta wheels\ dentro. Na maquina de destino,
+ depois do bloco 4 (so o venv e o pip):
+
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir --no-index --find-links .\wheels numpy==2.1.3 pandas==2.2.3 torch==2.5.1 lightning==2.4.0 pytorch-forecasting==1.1.1 tensorflow-cpu==2.18.0
+
+ A roda carrega a versao do Python no nome do arquivo. Rodas baixadas num
+ 3.11 nao servem num 3.12: baixe na mesma versao que as maquinas usam.
+
+
+---------------------------------------------------------------------------
+ QUANDO DER ERRADO
+---------------------------------------------------------------------------
+
+ "No matching distribution found for torch"
+     Python 3.13, ou 32 bits. Confira o bloco 1.
+
+ "No space left on device" / "Could not install packages"
+     Disco cheio. Bloco 3. Libere espaco e repita; o --no-cache-dir ja
+     evita a copia extra.
+
+ torch.cuda.is_available() devolve False
+     Driver NVIDIA antigo. CUDA 11.8 pede 452.39 ou mais novo. Ate
+     atualizar, o treino roda em CPU.
+
+ "no kernel image is available for execution on the device"
+     Veio uma roda cu12x. Desinstale e refaca o bloco 4-A:
+     .\.venv\Scripts\python.exe -m pip uninstall -y torch
+
+ "CUDA out of memory"
+     A 1050 tem 2 ou 4 GB. Baixe --lookback e o tamanho do lote, ou rode
+     essa moeda em CPU.
+
+ ModuleNotFoundError mesmo depois de instalar
+     Instalou num Python e rodou com outro. Confira que o caminho no bloco
+     6 termina em .venv\Scripts\python.exe.

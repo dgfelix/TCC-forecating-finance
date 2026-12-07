@@ -5,9 +5,10 @@ import os
 
 # Dados para pegar direto do MQL5
 # ------------------------------------------------------------------------------------------------
-login = 50037472
-passw = "Qj?0dd=w"
-server = "GrandCapital-Demo"
+# Credenciais centralizadas em credenciais.py (raiz do projeto) - nao versionado
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from credenciais import MT5_LOGIN as login, MT5_PASSWORD as passw, MT5_SERVER as server
 
 # Inicializando a conta ao MQL5
 try:
@@ -21,15 +22,8 @@ except Exception as e:
     print(f"Erro ao inicializar o MetaTrader 5: {e}")
     exit()
 
-'''
-symbols = mt5.symbols_get()
-for symbol in symbols:
-    print(symbol.name)
-'''
-
-# ------------------------------------------------------------------------------
 # Definir pares de moedas (todos com USD)
-pares = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD']
+pares = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'SP500']
 
 # Timeframes
 timeframes = {
@@ -45,9 +39,9 @@ timeframes = {
 # ------------------------------------------------------------------------------
 # Período de coleta
 data_inicio = datetime(2021, 1, 1)
-data_fim = datetime(2025, 11, 10)
+data_fim = datetime(2026, 7, 30)
 # Caminho base das pastas
-caminho_base = r"C:\Users\Administrator\Desktop\UTF\TCC e IC\Dados\Moedas"
+caminho_base = r"C:\Users\Administrator\Desktop\UTF\TCC e IC\Processo\Dados\Moedas"
 # Contador de arquivos salvos
 arquivos_salvos = 0
 

@@ -1,0 +1,114 @@
+# Uma rodada por item. Edite, salve, e as maquinas pegam na proxima leitura.
+#
+# O runner faz o sha1 dos campos abaixo para gerar a "tarefa". Mudar qualquer
+# campo gera outra tarefa e o treino roda de novo; repetir o mesmo item nao
+# faz nada, porque a tarefa ja consta como concluida.
+#
+# Para desligar um item sem apagar:  ativo: false
+#
+# modelo: bilstm_torch | bilstm_keras | tft
+# Minimo de features: BiLSTM 3, Keras 3, TFT 4 (o TFT exige ao menos uma
+# coluna de calendario). As colunas estao no LEIAME.md.
+
+- modelo: bilstm_torch
+  diretorio: Moedas
+  timeframe: H1
+  conjunto: "03"
+  moeda: AUDUSD
+  escala: zscore
+  arquitetura: bilstm
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, T_vol_realizada_24_zscore, C_hora_sin, C_hora_cos]
+  lookback: 48
+  epocas: 100
+  paciencia: 10
+
+- modelo: bilstm_torch
+  diretorio: Moedas
+  timeframe: H1
+  conjunto: "03"
+  moeda: EURUSD
+  escala: zscore
+  arquitetura: bilstm
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, T_vol_realizada_24_zscore, C_hora_sin, C_hora_cos]
+  lookback: 48
+  epocas: 100
+  paciencia: 10
+
+- modelo: bilstm_torch
+  diretorio: Moedas
+  timeframe: H1
+  conjunto: "03"
+  moeda: GBPUSD
+  escala: zscore
+  arquitetura: bilstm
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, T_vol_realizada_24_zscore, C_hora_sin, C_hora_cos]
+  lookback: 48
+  epocas: 100
+  paciencia: 10
+
+- modelo: bilstm_torch
+  diretorio: Moedas
+  timeframe: H1
+  conjunto: "03"
+  moeda: USDCHF
+  escala: zscore
+  arquitetura: bilstm
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, T_vol_realizada_24_zscore, C_hora_sin, C_hora_cos]
+  lookback: 48
+  epocas: 100
+  paciencia: 10
+
+- modelo: bilstm_torch
+  diretorio: Moedas
+  timeframe: H1
+  conjunto: "03"
+  moeda: USDJPY
+  escala: zscore
+  arquitetura: bilstm
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, T_vol_realizada_24_zscore, C_hora_sin, C_hora_cos]
+  lookback: 48
+  epocas: 100
+  paciencia: 10
+
+# D1 nao tem colunas de hora; o calendario entra por dia da semana.
+#
+# So para o TFT:
+#   modo: separado | conjunto | ambos
+#     separado - um modelo por moeda, como o SARIMAX e a BiLSTM fazem
+#     conjunto - um modelo multi-serie, com o symbol como variavel estatica
+#     ambos    - os dois, um apos o outro, com o tempo de cada um gravado
+#   quantis: lista com 0.5 dentro. Padrao [0.1, 0.3, 0.5, 0.7, 0.9],
+#            que da dois intervalos aninhados (q10-q90 e q30-q70).
+- modelo: tft
+  diretorio: Moedas
+  timeframe: D1
+  conjunto: "03"
+  moeda: todas
+  modo: ambos
+  escala: zscore
+  perda: quantil
+  quantis: [0.1, 0.3, 0.5, 0.7, 0.9]
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, C_diasemana_sin, C_diasemana_cos]
+  encoder: 20
+  epocas: 60
+  paciencia: 8
+
+- modelo: bilstm_keras
+  ativo: false
+  diretorio: Moedas
+  timeframe: D1
+  conjunto: "03"
+  moeda: AUDUSD
+  escala: zscore
+  arquitetura: bilstm
+  alvo: C_log_return
+  features: [T_amplitude_zscore, T_atr_pct_14_zscore, T_vol_realizada_5_zscore, C_diasemana_sin, C_diasemana_cos]
+  lookback: 10
+  epocas: 100
+  paciencia: 10

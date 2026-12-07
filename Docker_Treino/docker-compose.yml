@@ -1,0 +1,54 @@
+services:
+
+  # Imagem de CPU. Funciona em qualquer maquina com Docker.
+  #   docker compose run --rm treino listar
+  #   docker compose run --rm treino fila
+  treino:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+    image: tcc-treino:cpu
+    env_file: .env
+    volumes:
+      - dados:/dados
+      - treinos:/treinos
+      - ./credenciais:/credenciais:ro
+      - ./armazenamento:/armazenamento
+      - ./fila.yaml:/app/fila.yaml:ro
+    restart: "no"
+
+  # O mesmo, em laco, subindo sozinho com a maquina.
+  #   docker compose up -d treino-laco
+  treino-laco:
+    extends:
+      service: treino
+    command: ["laco"]
+    restart: unless-stopped
+
+  # Maquina com placa NVIDIA.
+  #   docker compose --profile gpu run --rm treino-gpu fila
+  treino-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    image: tcc-treino:gpu
+    env_file: .env
+    volumes:
+      - dados:/dados
+      - treinos:/treinos
+      - ./credenciais:/credenciais:ro
+      - ./armazenamento:/armazenamento
+      - ./fila.yaml:/app/fila.yaml:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+    restart: "no"
+
+volumes:
+  dados:
+  treinos:

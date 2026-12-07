@@ -1,0 +1,46 @@
+# ----------------------------------------------------------------------
+# Credenciais
+# ----------------------------------------------------------------------
+credenciais.py
+.env
+Docker_Treino/credenciais/*
+!Docker_Treino/credenciais/LEIAME.txt
+
+# ----------------------------------------------------------------------
+# Dados captados: series de cotacoes e indicadores
+# A fonte e servidor de corretora e a redistribuicao e restrita
+# ----------------------------------------------------------------------
+Pacote_Treino/Moedas/
+Pacote_Treino/dados/
+Dados/
+*.parquet
+
+# ----------------------------------------------------------------------
+# Saidas de treinamento: modelos, previsoes, metricas e catalogos
+# ----------------------------------------------------------------------
+SARIMAX/treinos/
+Pacote_Treino/treinos/
+Docker_Treino/armazenamento/
+*.pkl
+*.pt
+*.ckpt
+*.h5
+
+# ----------------------------------------------------------------------
+# Material de apoio e saidas auxiliares, que nao sao codigo
+# ----------------------------------------------------------------------
+*outputs/
+Artigos/
+_to_delete/
+
+# ----------------------------------------------------------------------
+# Ambiente, cache e configuracao de IDE
+# ----------------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+wheels/
+maquina.txt
+.idea/
+.vscode/
